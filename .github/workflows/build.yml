@@ -2,8 +2,9 @@ name: Build TAIFEX dashboard
 
 on:
   schedule:
-    - cron: '30 10 * * 1-5'   # 18:30 Taiwan time, Mon-Fri
-    - cron: '0 14 * * 1-5'    # 22:00 Taiwan time, Mon-Fri (retry if TAIFEX posted late)
+    - cron: '37 10 * * 1-5'   # 18:37 Taiwan time, Mon-Fri
+    - cron: '13 13 * * 1-5'   # 21:13 Taiwan time (retry)
+    - cron: '49 16 * * 1-5'   # 00:49 Taiwan time next day (second retry)
   workflow_dispatch:          # lets you press "Run workflow" manually
   push:
     branches: [main]
@@ -19,7 +20,7 @@ concurrency:
 
 jobs:
   build-and-deploy:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -36,3 +37,4 @@ jobs:
           path: site
       - id: deploy
         uses: actions/deploy-pages@v4
+
