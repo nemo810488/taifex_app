@@ -1,5 +1,5 @@
 """Fetch TAIFEX FCM daily data (current + previous month) and build site/index.html."""
-import csv, io, json, os, datetime, urllib.request
+import csv, io, json, os, datetime, time, urllib.request
 
 BASE = "https://www.taifex.com.tw/enl/eng7"
 URLS = {"daily": [], "monthly": []}
@@ -8,10 +8,18 @@ for kind in ("Daily", "Monthly"):
         for prod, src in (("FUT", "F"), ("OPT", "O")):
             URLS[kind.lower()].append((f"{BASE}/{endpoint}?filename={kind}_{prod}_OpenData.csv", src))
 
-def fetch(url):
+def fetch(url, tries=4):
+    """Download with retries - TAIFEX's server is sometimes slow or drops connections."""
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return r.read().decode("utf-8-sig")
+    for attempt in range(1, tries + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=120) as r:
+                return r.read().decode("utf-8-sig")
+        except Exception as e:
+            print(f"fetch attempt {attempt}/{tries} failed for {url.split('filename=')[-1]}: {str(e)[:60]}")
+            if attempt == tries:
+                raise
+            time.sleep(20 * attempt)
 
 brokers = {}
 def load(url_list):
